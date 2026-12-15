@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#f7f5f2">
+<title>Diana</title>
+<style>
+  :root{--host-fg:#23211f;--host-fg-muted:#6d6863;--host-border:#e6e3e0}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;background:#f7f5f2}
+  #app{max-width:480px;margin:0 auto;font-family:Inter,system-ui,-apple-system,sans-serif;font-size:14px;
+       color:var(--host-fg);background:linear-gradient(165deg,#eef8f1,#f4effc 55%,#fcf1e9);
+       min-height:100vh;padding-bottom:calc(14px + env(safe-area-inset-bottom))}
+  header{display:flex;justify-content:space-between;align-items:center;padding:16px 16px 0}
+  .who{display:flex;align-items:center;gap:10px}
+  .mono{width:34px;height:34px;border-radius:50%;background:#d9efe1;color:#2f7d5b;display:grid;
+        place-items:center;font-family:Georgia,serif;font-size:17px}
+  .brand{font-family:Georgia,'Iowan Old Style',serif;font-size:20px;letter-spacing:.3px}
+  .gear{background:rgba(255,255,255,.6);border:1px solid #dcd8d4;border-radius:9px;padding:6px 10px;
+        font-family:inherit;font-size:11.5px;color:var(--host-fg-muted);cursor:pointer}
+  .greet{font-family:Georgia,'Iowan Old Style',serif;font-size:24px;margin:22px 16px 18px}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:0 16px}
+  .card{display:flex;flex-direction:column;justify-content:space-between;text-align:left;
+        min-height:120px;padding:14px;border-radius:15px;border:1px solid rgba(0,0,0,.05);
+        font-family:inherit;color:var(--host-fg);cursor:pointer}
+  .card:active{transform:scale(.985)}
+  .talk{background:#d9efe1}
+  .write{background:#efe9fb}
+  .draw{background:#fbe9dc}
+  .rev{background:#e3eefa}
+  .lab{font-size:15px;font-weight:500}
+  .note{font-size:11px;opacity:.65}
+  .view{padding:14px 16px}
+  .back{background:none;border:none;color:var(--host-fg-muted);font-family:inherit;font-size:12px;
+        padding:0 0 10px;cursor:pointer}
+  #ed{width:100%;min-height:340px;border:1px solid #e2ded9;border-radius:12px;padding:12px;
+      font-family:inherit;font-size:14.5px;line-height:1.7;color:var(--host-fg);background:#fff;resize:none}
+  #ed:focus,#link:focus{outline:none;border-color:#2f7d5b}
+  .acts{display:flex;gap:7px;margin-top:9px;flex-wrap:wrap}
+  .acts button{font-family:inherit;font-size:11.5px;padding:8px 11px;border-radius:9px;cursor:pointer;
+      background:none;border:1px solid #dcd8d4;color:var(--host-fg)}
+  .acts .primary{background:#2f7d5b;border-color:#2f7d5b;color:#fff;font-weight:500}
+  .msg{font-size:11.5px;color:#2f7d5b;padding-top:8px}
+  .hint{font-size:11.5px;color:var(--host-fg-muted);line-height:1.6}
+  #cam{font-size:11.5px;color:var(--host-fg-muted);margin:10px 0}
+  .shots{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+  .shots img{width:100px;height:100px;object-fit:cover;border-radius:10px;border:1px solid #e2ded9}
+  .row{display:flex;gap:9px;padding:10px 0;border-bottom:1px solid #e6e3e0;cursor:pointer;align-items:flex-start}
+  .ex{font-size:13px;line-height:1.5;flex:1;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .dt{font-size:10px;color:var(--host-fg-muted);margin-top:3px}
+  .del{background:none;border:none;color:var(--host-fg-muted);font-size:14px;cursor:pointer;padding:0 2px}
+  .empty{color:var(--host-fg-muted);font-size:12.5px;padding:12px 0}
+  #settings label{font-size:11px;color:var(--host-fg-muted);display:block;margin-bottom:5px}
+  #link{width:100%;border:1px solid #e2ded9;border-radius:10px;padding:9px 11px;font-family:inherit;
+      font-size:12px;color:var(--host-fg);background:#fff;margin-bottom:8px}
+</style>
+</head>
+<body>
+<div id="app">
+
+  <div id="home" class="view">
+    <header>
+      <div class="who"><div class="mono">d</div><div class="brand">Diana</div></div>
+      <button class="gear" id="gear" aria-label="Settings">Set up</button>
+    </header>
+    <p class="greet">Hi, Danny.</p>
+    <div class="grid">
+      <button class="card talk" data-go="talk"><span class="lab">Talk</span><span class="note">Open Diana</span></button>
+      <button class="card write" data-go="write"><span class="lab">Write</span><span class="note">Blank page</span></button>
+      <button class="card draw" data-go="draw"><span class="lab">Draw</span><span class="note">Camera</span></button>
+      <button class="card rev" data-go="revisit"><span class="lab">Revisit</span><span class="note" id="count">Nothing yet</span></button>
+    </div>
+  </div>
+
+  <div id="write" class="view" hidden>
+    <button class="back" data-go="home">&larr; Home</button>
+    <textarea id="ed" placeholder="I&rsquo;m here to write"></textarea>
+    <div class="acts">
+      <button class="primary" id="save">Save</button>
+      <button id="hand">Copy &amp; open Diana</button>
+    </div>
+    <div id="msg" class="msg"></div>
+  </div>
+
+  <div id="draw" class="view" hidden>
+    <button class="back" data-go="home">&larr; Home</button>
+    <p class="hint">Photograph what you drew on paper.</p>
+    <input id="cam" type="file" accept="image/*" capture="environment">
+    <div id="shots" class="shots"></div>
+  </div>
+
+  <div id="revisit" class="view" hidden>
+    <button class="back" data-go="home">&larr; Home</button>
+    <div id="list"></div>
+  </div>
+
+  <div id="settings" class="view" hidden>
+    <button class="back" data-go="home">&larr; Home</button>
+    <label>Diana link</label>
+    <input id="link" type="url" placeholder="paste the share link for Diana">
+    <p class="hint">In the ChatGPT app, open Diana, tap share, copy link. Saved on this device.</p>
+    <div class="acts">
+      <button id="export">Save backup file</button>
+      <button id="import">Load backup</button>
+    </div>
+    <div id="bmsg" class="msg"></div>
+  </div>
+
+  <input id="file" type="file" accept="application/json" hidden>
+</div>
+
+<script>
+(function(){
+  const $ = id => document.getElementById(id);
+  const get = (k,d) => { try { return JSON.parse(localStorage.getItem('l_'+k)) ?? d; } catch { return d; } };
+  const set = (k,v) => localStorage.setItem('l_'+k, JSON.stringify(v));
+
+  let pages = get('pages', []);
+  let shots = get('shots', []);
+  let editing = null;
+
+  $('link').value = localStorage.getItem('l_link') || '';
+  $('link').oninput = e => localStorage.setItem('l_link', e.target.value.trim());
+
+  document.querySelectorAll('[data-go]').forEach(b => b.onclick = () => go(b.dataset.go));
+  function go(v){
+    ['home','write','draw','revisit','settings'].forEach(x => $(x).hidden = x !== v);
+    if (v === 'revisit') render();
+    if (v === 'write') $('ed').focus();
+    if (v === 'home') tally();
+  }
+  function tally(){
+    $('count').textContent = pages.length ? pages.length + (pages.length === 1 ? ' page' : ' pages') : 'Nothing yet';
+  }
+
+  $('save').onclick = () => {
+    const t = $('ed').value.trim();
+    if (!t) return;
+    if (editing){ editing.text = t; }
+    else { pages.push({ id:'p'+Date.now(), text:t, created:Date.now() }); }
+    set('pages', pages);
+    editing = null; $('ed').value = ''; $('msg').textContent = 'Saved.';
+    tally();
+  };
+
+  $('hand').onclick = () => {
+    const t = $('ed').value.trim();
+    if (!t) return $('msg').textContent = 'Nothing to send.';
+    if (!editing){ pages.push({ id:'p'+Date.now(), text:t, created:Date.now() }); set('pages', pages); }
+    const link = localStorage.getItem('l_link');
+    if (navigator.clipboard) navigator.clipboard.writeText(t);
+    $('msg').textContent = link ? 'Copied. Diana is opening - paste it in.' : 'Copied. Add your Diana link in Set up.';
+    tally();
+    if (link) setTimeout(() => location.href = link, 350);
+  };
+
+  $('cam').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => { shots.unshift(r.result); set('shots', shots); paintShots(); };
+    r.readAsDataURL(f);
+  };
+  function paintShots(){
+    $('shots').innerHTML = '';
+    shots.forEach(src => {
+      const i = document.createElement('img'); i.src = src; i.alt = 'your drawing'; $('shots').append(i);
+    });
+  }
+
+  function render(){
+    $('list').innerHTML = pages.length ? '' : '<p class="empty">Nothing saved yet.</p>';
+    pages.slice().sort((a,b) => b.created - a.created).forEach(p => {
+      const row = document.createElement('div'); row.className = 'row';
+      const box = document.createElement('div'); box.className = 'ex'; box.textContent = p.text.slice(0,120);
+      const meta = document.createElement('div'); meta.className = 'dt';
+      meta.textContent = new Date(p.created).toLocaleDateString(undefined,{month:'short',day:'numeric',hour:'numeric',minute:'2-digit'});
+      box.append(meta);
+      const del = document.createElement('button'); del.className = 'del'; del.textContent = '\u00d7';
+      del.onclick = ev => { ev.stopPropagation(); pages = pages.filter(x => x.id !== p.id); set('pages', pages); render(); tally(); };
+      row.append(box, del);
+      row.onclick = () => { editing = p; go('write'); $('ed').value = p.text; $('msg').textContent = ''; };
+      $('list').append(row);
+    });
+  }
+
+  $('export').onclick = () => {
+    const blob = new Blob([JSON.stringify({ pages, shots }, null, 2)], { type:'application/json' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'diana-' + new Date().toISOString().slice(0,10) + '.json';
+    a.click();
+    $('bmsg').textContent = 'Saved to your downloads.';
+  };
+  $('import').onclick = () => $('file').click();
+  $('file').onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const r = new FileReader();
+    r.onload = () => {
+      try {
+        const d = JSON.parse(r.result);
+        if (Array.isArray(d.pages)) pages = d.pages;
+        if (Array.isArray(d.shots)) shots = d.shots;
+        set('pages', pages); set('shots', shots);
+        paintShots(); tally(); $('bmsg').textContent = 'Loaded.';
+      } catch { $('bmsg').textContent = 'Not a backup file.'; }
+    };
+    r.readAsText(f);
+  };
+
+  paintShots(); tally();
+})();
+</script>
+</body>
+</html>
